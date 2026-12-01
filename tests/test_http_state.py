@@ -54,6 +54,29 @@ class TestHttpAndPersistence(CaseData):
         self.assertIn('only operators',reader[1]['error'])
         self.assertEqual(self.request_http(endpoint,ENDPOINT,bad)[0],200)
 
+    def test_http_session_continuation_retry_and_skip(self):
+        service = self.start()
+        first_body = dict(self.request, session='http-thread', turn=1)
+        status, first = self.request_http(service, ENDPOINT, first_body)
+        self.assertEqual(status, 200)
+        self.assertEqual(first['continuation']['decision'], 'fresh')
+        prior = first['items'][0]['id']
+        # A committed traveller (2 of the 3-minute route walked) keeps the sign.
+        follow_body = dict(self.request, session='http-thread', turn=2,
+                           context={**self.request['context'], 'walked_minutes': 2})
+        status, follow = self.request_http(service, ENDPOINT, follow_body)
+        self.assertEqual(status, 200)
+        self.assertEqual(follow['items'][0]['id'], prior)
+        self.assertEqual(follow['continuation']['decision'], 'continue')
+        # Retrying turn 1 over HTTP returns the sealed original receipt.
+        _, retried = self.request_http(service, ENDPOINT, first_body)
+        self.assertEqual(retried['receipt'], first['receipt'])
+        # Skipping turn 2/3 and asking turn 4 restarts judgement.
+        skip_body = dict(self.request, session='http-thread', turn=4)
+        _, skipped = self.request_http(service, ENDPOINT, skip_body)
+        self.assertEqual(skipped['continuation']['decision'], 'fresh')
+        self.assertEqual(skipped['continuation']['reason_code'], 'no-prior-turn')
+
     def test_sqlite_allows_only_one_expected_cursor_writer(self):
         with self.desk.store.connect() as connection:
             self.assertEqual(connection.execute('PRAGMA journal_mode').fetchone()[0],'wal')

@@ -26,6 +26,16 @@ Compose 使用固定时钟的演示档案，端口只绑定本机。演示请求
 决策端点是 `POST /assign`。在本地演示中可用 `Authorization: Bearer field-demo-local`。
 接入真实数据时直接启动 `python3 -m beltpilot.api --db state/decisions.sqlite`，通过环境变量配置运营端与读取端身份，按《请求与发布契约》导入档案。
 
+### 连续追问与换牌裁决
+
+进港分流入口支持同一会话内的多轮追问：`session` 与正整数 `turn` 一起提交，`context.walked_minutes` 可上报旅客沿上一张牌已走的分钟数。服务只接续同一凭证下上一问已出的牌，按「当前牌剩余路程 vs 备选全程路程」裁决是否换牌——新路线全程更近但旅客已走一段时不轻易换牌，回执 `continuation.explanation` 写明缘由；规则更新撤下的牌对下一答复立即失效；跳问从本问重判，重试同一 `turn` 取回原回执且不重复派牌。
+
+```sh
+curl -s http://127.0.0.1:18215/assign -H 'Authorization: Bearer field-demo-local' \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"domestic luggage","session":"desk-01","turn":1,"context":{"segments":["domestic"],"language":"en","channel":"display"}}'
+```
+
 ## 连续操作
 
 `cli seed` 写入初始示例，`cli publish FILE` 发布增量，`cli versions` 查看切换历史。

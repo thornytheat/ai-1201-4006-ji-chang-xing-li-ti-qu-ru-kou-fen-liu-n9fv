@@ -10,6 +10,23 @@
 | M4 | opening_checks | 过滤不符合执行约束的记录 | `src/beltpilot/opening_checks/restrictions.py` | `tests/test_opening_checks.py` |
 | M5 | traffic_breaker | 择优与明确降级 | `src/beltpilot/traffic_breaker/ordering.py` | `tests/test_traffic_breaker.py` |
 | M6 | sign_assignment | 产出操作回执并汇总 | `src/beltpilot/sign_assignment/outcome.py` | `tests/test_sign_assignment.py` |
+| M7 | wayfinding | 连续追问接续、已走路程裁决与换牌回执 | `src/beltpilot/wayfinding/service.py` | `tests/test_wayfinding.py`、`tests/test_continuation_flow.py` |
+
+## 连续追问与换牌裁决（M7）
+
+进港分流入口的每次追问都必须给出一张推荐引导牌或一个 `manual-review` 转人工结果。
+
+- **接续只认上一问**：`session` 与正整数 `turn` 一起出现；服务只取回同一凭证（actor key + 角色 + operator 标记的指纹）、同一会话中 `step = turn-1` 已出牌的锚点。跳问（如从 turn 1 直接到 turn 3）取不到上一问锚点，从本问重新判断，回执 `continuation.decision = fresh`、`reason_code = no-prior-turn`。
+- **锚点随回执落库**：上一张牌的 `sign_id`、全程 `walk_minutes` 与签发时刻编码进 `open_turns.last_hint`。该锚点跨发布游标保留，使规则更新后仍能认出旅客正在跟随的牌。
+- **排序考虑已走的路**：`context.walked_minutes`（0–120）显式给出已走分钟；缺省时按 `query.at - issued_at` 估算并以该牌全程时长封顶。裁决比较的是「当前牌剩余路程」与「备选牌全程路程」：
+  - 备选全程严格小于当前剩余 → `switch` / `switch-saves-walk`，换牌；
+  - 两者相等 → `continue` / `tie-keep-current`，不换，避免折返；
+  - 否则 → `continue` / `remaining-route-shorter` 或 `no-alternative-route`，保留原牌。
+  - 新路线按全程算更近、但旅客已沿旧路走了一段时，通常落在「不换」一侧；回执 `continuation.explanation` 写明已走、剩余与节省分钟数。
+- **规则更新立即生效**：新发布/回滚后，被撤下（withdraw 或 holds 命中）的旧牌不再进入候选；下一追问发现上一张牌不在合格集合中时，立即按 `prior-sign-withdrawn` 改派最短可用替代；无替代则 `manual-review`。
+- **转人工不接续**：某一问产出 `manual-review`（如语言不支持、无合格候选）时写入空锚点，下一问不会跨过硬的人工交接去接续更早的牌。
+- **重试不重复派牌**：回执身份由完整请求与发布游标哈希决定，`displayed` 以 `(owner, call, sequence)` 幂等保存；重复提交已答过的同一 `turn` 直接取回原回执（对象逐字段相等），不重算、不重复派牌，`open_turns` 保留当前接续位置。
+- 回执新增 `continuation` 块：`decision`（`fresh|continue|switch|manual`）、`previous_sign`、`reason_code`、`walked_minutes`、`remaining_minutes`、`switched`、`explanation`；`/assign/inspect` 的诊断同样返回该块。
 
 ## 退化边界
 

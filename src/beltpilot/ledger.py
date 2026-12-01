@@ -129,9 +129,13 @@ class ExposureRegister:
             return [dict(event) for event in events]
 
     def contextual_hint(self, actor, session, turn, cursor, visibility):
+        # Continuation only recognizes the immediately previous turn (step == turn-1)
+        # within the same credential-scoped session. The anchor intentionally survives
+        # a release change: the new rules must judge the sign the traveller already
+        # follows (e.g. detect that it was withdrawn) rather than lose the thread.
         with self.connect() as conn:
             result = conn.execute('''SELECT last_hint FROM open_turns WHERE owner=? AND thread=?
-                AND step=? AND entitlement=? AND generation_mark=?''',(actor,session,turn-1,visibility,cursor)).fetchone()
+                AND step=? AND entitlement=?''',(actor,session,turn-1,visibility)).fetchone()
         return result['last_hint'] if result else ''
 
     def record(self, actor, request, campaign_revision, reply, conversation=None):

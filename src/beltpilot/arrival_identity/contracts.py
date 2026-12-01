@@ -94,6 +94,8 @@ def operating_context(submitted):
     if 'max_walk_minutes' in submitted:
         max_walk_minutes = submitted['max_walk_minutes']
         checked['max_walk_minutes'] = integer(max_walk_minutes, 'max walk minutes', 0, 120)
+    if 'walked_minutes' in submitted:
+        checked['walked_minutes'] = integer(submitted['walked_minutes'], 'walked minutes', 0, 120)
     if 'terminal' in submitted:
         terminal = submitted['terminal']
         checked['terminal'] = wording(terminal, 'terminal', 24)
