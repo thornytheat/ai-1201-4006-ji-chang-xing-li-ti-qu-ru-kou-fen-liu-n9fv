@@ -1,0 +1,303 @@
+{
+  "actor": "arrivals-terminal",
+  "roles": [
+    "dispatch"
+  ],
+  "clock": 12000,
+  "effective": 9600,
+  "request": {
+    "text": "domestic luggage",
+    "context": {
+      "segments": [
+        "domestic"
+      ],
+      "language": "en",
+      "channel": "display"
+    },
+    "limit": 4
+  },
+  "initial": {
+    "records": [
+      {
+        "id": "belt-base",
+        "label": "Domestic luggage belt standard",
+        "group": "fixed",
+        "text": "Domestic luggage belt standard",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "arm": "stable",
+          "checkpoint": "Hall E / belt 6",
+          "sign_code": "E-06-MAIN",
+          "walk_minutes": 4,
+          "languages": [
+            "en",
+            "zh"
+          ]
+        }
+      },
+      {
+        "id": "belt-beta",
+        "label": "Domestic luggage floor path",
+        "group": "experimental",
+        "text": "Domestic luggage floor path",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "arm": "treatment",
+          "campaign": "floor-path",
+          "checkpoint": "Hall E / marked belt corridor",
+          "sign_code": "E-06-FLOOR",
+          "walk_minutes": 3,
+          "languages": [
+            "en",
+            "zh"
+          ]
+        }
+      },
+      {
+        "id": "belt-paper",
+        "label": "Domestic luggage large-print board",
+        "group": "experimental",
+        "text": "Domestic luggage large-print board",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "arm": "treatment",
+          "campaign": "big-text",
+          "checkpoint": "Hall E / gate 2",
+          "sign_code": "E-02-LARGE",
+          "walk_minutes": 6,
+          "languages": [
+            "en"
+          ]
+        }
+      },
+      {
+        "id": "belt-intl",
+        "label": "International luggage arrival",
+        "group": "fixed",
+        "text": "International luggage arrival",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "arm": "stable",
+          "checkpoint": "Hall F / belt 12",
+          "sign_code": "F-12-MAIN",
+          "walk_minutes": 8,
+          "languages": [
+            "en",
+            "es"
+          ]
+        }
+      },
+      {
+        "id": "scheduled-replacement",
+        "label": "Domestic luggage floor path",
+        "group": "experimental",
+        "text": "Domestic luggage floor path",
+        "tags": [],
+        "roles": [],
+        "begin": 12060,
+        "until": 21600,
+        "updated": 12060,
+        "meta": {
+          "arm": "treatment",
+          "campaign": "floor-path",
+          "checkpoint": "Hall E / marked belt corridor",
+          "sign_code": "E-06-FLOOR",
+          "walk_minutes": 3,
+          "languages": [
+            "en",
+            "zh"
+          ]
+        }
+      },
+      {
+        "id": "invalid-record",
+        "label": "",
+        "group": "experimental",
+        "text": "Domestic luggage floor path",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "arm": "treatment",
+          "campaign": "floor-path",
+          "checkpoint": "Hall E / marked belt corridor",
+          "sign_code": "E-06-FLOOR",
+          "walk_minutes": 3,
+          "languages": [
+            "en",
+            "zh"
+          ]
+        }
+      }
+    ],
+    "rules": [],
+    "signals": [],
+    "campaigns": [
+      {
+        "id": "floor-path",
+        "layer": "arrival-signage",
+        "begin": 10000,
+        "until": 14000,
+        "segments": [
+          "domestic"
+        ],
+        "priority": 10,
+        "treatment_bp": 9999
+      },
+      {
+        "id": "big-text",
+        "layer": "arrival-signage",
+        "begin": 10000,
+        "until": 14000,
+        "segments": [
+          "domestic"
+        ],
+        "priority": 5,
+        "treatment_bp": 5000
+      }
+    ],
+    "exposures": [
+      {
+        "campaign": "floor-path",
+        "actor": "carry-on-17",
+        "arm": "stable",
+        "at": 11500,
+        "failed": false
+      },
+      {
+        "campaign": "floor-path",
+        "actor": "carry-on-17",
+        "arm": "treatment",
+        "at": 11540,
+        "failed": true
+      }
+    ],
+    "config": {}
+  },
+  "incident": {
+    "effective": 11000,
+    "expected_cursor": 1,
+    "patch": {
+      "campaigns": [
+        {
+          "id": "floor-path",
+          "layer": "arrival-signage",
+          "begin": 10000,
+          "until": 14000,
+          "segments": [
+            "domestic"
+          ],
+          "priority": 10,
+          "treatment_bp": 9999,
+          "minimum_events": 8
+        },
+        {
+          "id": "big-text",
+          "layer": "arrival-signage",
+          "begin": 10000,
+          "until": 14000,
+          "segments": [
+            "domestic"
+          ],
+          "priority": 5,
+          "treatment_bp": 5000
+        }
+      ],
+      "exposures": [
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-0",
+          "arm": "treatment",
+          "at": 11200,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-1",
+          "arm": "treatment",
+          "at": 11201,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-2",
+          "arm": "treatment",
+          "at": 11202,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-3",
+          "arm": "treatment",
+          "at": 11203,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-4",
+          "arm": "treatment",
+          "at": 11204,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-5",
+          "arm": "treatment",
+          "at": 11205,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-6",
+          "arm": "treatment",
+          "at": 11206,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-7",
+          "arm": "treatment",
+          "at": 11207,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-8",
+          "arm": "treatment",
+          "at": 11208,
+          "failed": true
+        },
+        {
+          "campaign": "floor-path",
+          "actor": "arrival-9",
+          "arm": "treatment",
+          "at": 11209,
+          "failed": true
+        }
+      ]
+    }
+  },
+  "expected": {
+    "normal": "assign-arrivals-sign",
+    "degraded": "assign-arrivals-sign",
+    "first": "belt-beta"
+  }
+}
